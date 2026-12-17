@@ -34,7 +34,8 @@ jobs:
             --env API_KEYS=ci-smoke-test-key:ci issue-agent:ci)
           trap 'docker logs "$container"; docker rm -f "$container" >/dev/null' EXIT
           base=http://127.0.0.1:18080
-          curl --fail --silent --show-error --retry-connrefused --retry 15 --retry-delay 1 "$base/readyz"
+          curl --fail --silent --show-error --retry-all-errors --retry 20 --retry-delay 1 \
+            --max-time 5 "$base/readyz"
           curl --fail --silent --show-error "$base/" --output /dev/null
           status=$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "$base/api/v1/sessions")
           test "$status" = 401
