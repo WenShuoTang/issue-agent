@@ -239,6 +239,10 @@ function showError(message) {
   $("status").textContent = "错误：" + message;
   $("status").style.color = "var(--bad)";
 }
+function apiError(data, fallback) {
+  const detail = data && (data.error || data.detail);
+  return (detail && (detail.message || detail.code)) || fallback;
+}
 
 function addTrace(kind, name, ms, status) {
   const row = document.createElement("div");
@@ -296,7 +300,7 @@ async function runStream(payload) {
   state.stopped = false;
   const res = await fetch("/api/v1/jobs", { method: "POST", headers: headers(), body: JSON.stringify(payload) });
   const job = await res.json();
-  if (!res.ok) throw new Error((job && job.detail && job.detail.message) || "创建作业失败");
+  if (!res.ok) throw new Error(apiError(job, "创建作业失败"));
   setStatus("已创建作业，正在执行…");
   const controller = new AbortController();
   $("cancel").classList.remove("hidden");
@@ -351,10 +355,7 @@ async function runStream(payload) {
 async function runSync(payload) {
   const res = await fetch("/api/v1/analyze", { method: "POST", headers: headers(), body: JSON.stringify(payload) });
   const data = await res.json();
-  if (!res.ok) {
-    const detail = data && (data.detail || data.error);
-    throw new Error((detail && (detail.message || detail.code)) || "请求失败");
-  }
+  if (!res.ok) throw new Error(apiError(data, "请求失败"));
   renderResult(data);
   setStatus("分析完成", true);
 }
@@ -392,6 +393,7 @@ $("form").addEventListener("submit", async (e) => {
   } catch (err) {
     if (err.name !== "AbortError") showError(err.message || String(err));
   } finally {
+    $("cancel").classList.add("hidden");
     btn.disabled = false;
   }
 });
@@ -405,7 +407,7 @@ document.querySelectorAll("[data-fb]").forEach((button) => {
         body: JSON.stringify({ run_id: state.runId, rating: Number(button.dataset.fb), comment: "" })
       });
       const data = await res.json();
-      if (!res.ok) throw new Error((data && data.detail && data.detail.message) || "提交失败");
+      if (!res.ok) throw new Error(apiError(data, "提交失败"));
       $("fbStatus").textContent = "已记录，感谢反馈";
     } catch (err) { $("fbStatus").textContent = err.message; }
   });

@@ -34,6 +34,8 @@ python -m issue_agent.cli serve --host 127.0.0.1 --port 8000
 不需要改代码或 `.env`。服务端默认值、Docker、CLI 与 BYOK 细节见
 [配置](#4-配置)。
 
+部署到公网可参考 [从零到上线指南](docs/DEPLOYMENT.zh-CN.md)，涵盖 Render 免费实例、CI、验收与排障。
+
 ---
 
 ## 1. 业务问题与闭环

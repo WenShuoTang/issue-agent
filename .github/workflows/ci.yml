@@ -2,8 +2,9 @@ name: ci
 
 on:
   push:
-    branches: [main, master]
+    branches: [main, master, codex/render-deploy]
   pull_request:
+  workflow_dispatch:
 
 jobs:
   test:
@@ -24,6 +25,23 @@ jobs:
         run: python -m unittest discover -s tests -t . -v
       - name: Eval regression gate (pipeline metrics only)
         run: python -m issue_agent.eval.runner --offline --min-recall 0.5 --min-citation 0.9
+      - name: Smoke-test the production container
+        run: |
+          docker build -t issue-agent:ci .
+          container=$(docker run --detach --publish 127.0.0.1:18080:18080 \
+            --env PORT=18080 --env ISSUE_AGENT_ENV=prod \
+            --env RENDER_EXTERNAL_URL=https://issue-agent.example.com \
+            --env API_KEYS=ci-smoke-test-key:ci issue-agent:ci)
+          trap 'docker logs "$container"; docker rm -f "$container" >/dev/null' EXIT
+          base=http://127.0.0.1:18080
+          curl --fail --silent --show-error --retry-connrefused --retry 15 --retry-delay 1 "$base/readyz"
+          curl --fail --silent --show-error "$base/" --output /dev/null
+          status=$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "$base/api/v1/sessions")
+          test "$status" = 401
+          curl --fail --silent --show-error --header 'X-API-Key: ci-smoke-test-key' "$base/api/v1/sessions"
+          curl --fail --silent --show-error --dump-header - --output /dev/null \
+            --header 'Origin: https://issue-agent.example.com' "$base/readyz" \
+            | grep -qi '^access-control-allow-origin: https://issue-agent.example.com'
       - name: Upload eval report
         uses: actions/upload-artifact@v4
         with:

@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: github-issue-triage-agent
+    runtime: docker
+    plan: free
+    healthCheckPath: /readyz
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: ISSUE_AGENT_ENV
+        value: prod
+      - key: API_KEYS
+        sync: false
+      - key: RATE_LIMIT_PER_MIN
+        value: "6"
+      - key: JOB_WORKERS
+        value: "1"

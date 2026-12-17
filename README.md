@@ -38,6 +38,8 @@ Open <http://127.0.0.1:8000>, pick a model provider, paste a model API key and (
 a GitHub token, then run an analysis. No `.env` edits or source changes are required.
 See [Configuration](#4-configuration) for server defaults, Docker, CLI, and BYOK details.
 
+For public hosting, see the [Render deployment and troubleshooting guide (Chinese)](docs/DEPLOYMENT.zh-CN.md).
+
 ---
 
 ## 1. Problem and closed loop

@@ -160,7 +160,7 @@ class Settings:
             if not self.api_keys:
                 raise ConfigError("生产模式必须配置 API_KEYS（格式 key:tenant,key2:tenant2），禁止匿名访问")
             if not self.cors_origins:
-                raise ConfigError("生产模式必须显式配置 CORS_ORIGINS")
+                raise ConfigError("生产模式需要 CORS_ORIGINS 或 Render 提供的 RENDER_EXTERNAL_URL")
             if self.rate_limit_per_min <= 0:
                 raise ConfigError("生产模式必须启用限流（RATE_LIMIT_PER_MIN > 0）")
         return self
@@ -319,7 +319,7 @@ def load_settings(env_path: Path | None = None, **overrides) -> Settings:
         api_keys=_parse_api_keys(_env_str("API_KEYS")),
         dev_tenant=_env_str("DEV_TENANT", "local"),
         rate_limit_per_min=_env_int("RATE_LIMIT_PER_MIN", 20),
-        cors_origins=_split(_env_str("CORS_ORIGINS")),
+        cors_origins=_split(_env_str("CORS_ORIGINS") or _env_str("RENDER_EXTERNAL_URL")),
         max_user_context_chars=_env_int("MAX_USER_CONTEXT_CHARS", 600),
         log_level=_env_str("LOG_LEVEL", "INFO").upper(),
         request_timeout_s=_env_float("REQUEST_TIMEOUT_S", 120.0),
