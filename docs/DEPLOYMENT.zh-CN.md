@@ -2,6 +2,13 @@
 
 首版使用一个 **Render Free Web Service** 运行现有 Docker 镜像。FastAPI 在同一个 HTTPS 域名提供网页、API 和 SSE。拿到服务访问密钥的人可以提交分析，并用自己的模型 Key 调用模型。这个架构适合项目展示和小范围试用。
 
+## 首次上线记录
+
+- [公网应用](https://github-issue-triage-agent.onrender.com/) 运行于 Render Free，首次上线提交为 `3942262`，从 `codex/render-deploy` 构建。 [Render 部署记录](https://dashboard.render.com/web/srv-dchrloc0916s73eb4660/deploys/dep-dchrlok0916s73eb470g)
+- 首次 CI 容器探针遇到启动期间的连接重置。给探针加上有限次重试后，110 项离线测试、离线评测和容器冒烟均通过。 [GitHub Actions](https://github.com/WenShuoTang/issue-agent/actions/runs/50032044208)
+- 公网验收通过了首页、健康检查和服务访问鉴权。以 `idosal/git-mcp#214` 测试 GitHub 读取、异步作业和 SSE，前端收到了带 4 条 GitHub 证据的降级报告。该次验收未使用付费模型。完整模型报告需要在页面填写有效的供应商 Key。 [验收样例](https://github.com/idosal/git-mcp/issues/214)
+- 实例的访问密钥保存在 Render 服务的 **Environment → API_KEYS**。在排障页面展开「鉴权与高级选项」，将 `:owner` 前的密钥填入「服务 API Key」，再选择模型供应商并填写对应的模型 Key。 [Render 环境变量管理](https://dashboard.render.com/web/srv-dchrloc0916s73eb4660/env)
+
 ## 1. 从需求到上线的关键步骤
 
 | 阶段 | 完成标准 | 技术与仓库入口 |
